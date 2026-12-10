@@ -1,1 +1,52 @@
-
+module uart_rx #(parameter N = width) (
+  input logic rx,
+  input logic s_tick;
+  input input clk,
+  
+  output logic [width-1:0] dout,
+  output logic rx_done_tick );
+  
+  logic tick_counter [3:0];
+  logic bit_counter [3:0];
+  logic shift_registers [width-1:0];
+  
+  typedef enum logic [1:0] {IDLE, START, DATA, STOP} state;
+  
+  always_ff @(posedge clk, posedge reset) begin
+    
+    case (state)
+      
+      IDLE: begin
+        if (~rx) begin
+          tick_counter = 4'd8;
+          state = START;
+        end
+      end
+      
+      START: begin
+        if (s_tick) begin
+          if (tick_counter == '0) begin
+            if (~rx) begin
+              tick_counter = 4'd15;
+              bit_counter = 4'd1;
+              state = DATA;
+            end
+          end
+          tick_counter--;
+        end
+      end
+      
+      DATA: begin
+        if (s_tick) begin
+          if (tick_counter == '0) begin
+            for (int i = 0; i < width-1; i++) begin
+              shift_registers[width-1-i] = rx;
+            end
+            state = STOP;
+          end
+        end
+      end
+      
+      STOP: begin
+        if (s_tick) begin
+          if (
