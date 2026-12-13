@@ -1,0 +1,33 @@
+// for a clk with frequnecy 100MHz, and a Baud Rate of 9600 bits/second
+
+module baud_gen #(
+  parameter int clk_freq = 100000000,
+  parameter int baud_rate = 9600,
+  parameter int WIDTH = 10
+) (
+  input logic clk,
+  input logic reset,
+  
+  output logic s_tick );
+  
+  localparam int final_value = (clk_freq / (16 * baud_rate)) - 1;
+  logic [WIDTH-1:0] count;
+  
+  always_ff @(posedge clk, posedge reset) begin
+    if (reset) begin
+      s_tick <= 1'b0;
+      count <= final_value;
+    end else begin
+      if (count) begin
+        s_tick <= 1'b0;
+        count <= count - 1'b1;
+      end else begin
+        s_tick <= 1'b1;
+        count <= final_value;
+      end
+    end
+  end
+endmodule
+
+// premature s_tick == 1 released
+// compute WIDTH dynamically as a localparam
