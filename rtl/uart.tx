@@ -1,1 +1,29 @@
-module uart_tx (
+module uart_tx #(parameter int WIDTH = 8
+) (
+  input logic clk,
+  input logic reset,
+  input logic s_tick,
+  input logic [WIDTH-1:0] tx_in,
+  input logic start,
+  
+  output logic tx_out,
+  output logic tx_done_tick );
+  
+  logic [3:0] tick_counter;
+  logic [3:0] bit_counter;
+  logic [
+  
+  typedef enum logic {IDLE, START, DATA, PARITY, STOP} state;
+  
+  always_ff @(posedge clk, posedge reset) begin
+    if (reset) begin
+      s_tick <= 1'b0
+      tx_in <= '0;
+      tx_done_tick <= 1'b0;
+    end else begin
+      tx_done_tick <= 1'b0;
+    end
+    
+    case (state)
+      IDLE: begin
+        
