@@ -1,4 +1,4 @@
-module fifo_rx #(
+module fifo #(
   parameter int DATA_WIDTH = 8,
   parameter int ADD_WIDTH = 4
 ) (
