@@ -1,1 +1,9 @@
 module uart_top #(
+  parameter int DATA_WIDTH = 8,
+  parameter int ADD_WIDTH = 4
+) (
+  input logic clk,
+  input logic reset,
+  input logic rx,
+  input logic tx,
+  
