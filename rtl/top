@@ -21,6 +21,7 @@ module uart_top #(
   logic [DATA_WIDTH-1:0] r_data_tx;
   logic tx_done_tick;
   logic empty_tx;
+  logic rx_sync_out;
   
   baud_gen baud_gen_top (
     .clk(clk),
@@ -28,7 +29,7 @@ module uart_top #(
     .s_tick(s_tick) );
   
   uart_rx uart_rx_top (
-    .rx(rx),
+    .rx(rx_sync_out),
     .s_tick(s_tick),
     .clk(clk),
     .dout(dout),
@@ -63,5 +64,11 @@ module uart_top #(
     .full(tx_full),
     .r_data(r_data_tx),
     .empty(empty_tx) );
+  
+  synchonizer synchronizer_top (
+    .rx(rx),
+    .clk(clk),
+    .reset(reset),
+    .rx_out(rx_sync_out) );
   
 endmodule
