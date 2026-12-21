@@ -1,1 +1,45 @@
-module uart_rx_subsystem
+module rx_subsystem #(
+  parameter int WIDTH = 8,
+  parameter int ADR_WIDTH = 4
+) (
+  input logic clk,
+  input logic reset,
+  input logic rx,
+  input logic s_tick,
+  input logic rd_uart,
+  
+  output logic rx_empty,
+  output logic [WIDTH-1:0] r_data );
+  
+  logic fifo_wr;
+  logic full;
+  logic [WIDTH-1:0] t_data;
+  logic t_valid;
+  logic t_ready;
+  
+  assign fifo_wr = t_valid && t_ready;
+  assign t_ready = !full;
+  
+  rx_wrapper #( .WIDTH (WIDTH) ) rx_wrapper_subsystem (
+    .clk (clk),
+    .reset (reset),
+    .t_ready (t_ready),
+    .s_tick (s_tick),
+    .rx (rx),
+    .t_valid (t_valid),
+    .t_data (t_data) );
+  
+  fifo #(
+    .DATA_WIDTH (WIDTH),
+    .ADD_WIDTH (ADR_WIDTH)
+  ) fifo_rx_subsystem (
+    .clk (clk),
+    .reset (reset),
+    .w_data (t_data),
+    .wr (fifo_wr),
+    .rd (rd_uart),
+    .full (full),
+    .r_data (r_data),
+    .empty (rx_empty) );
+  
+endmodule
