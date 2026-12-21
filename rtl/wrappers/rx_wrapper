@@ -3,12 +3,12 @@ module rx_wrapper #(
 ) (
   input logic clk,
   input logic reset,
-  input logic r_ready,
+  input logic t_ready,
   input logic s_tick,
   input logic rx,
   
-  output logic r_valid,
-  output logic [WIDTH-1:0] r_data );
+  output logic t_valid,
+  output logic [WIDTH-1:0] t_data );
   
   logic [WIDTH-1:0] rx_out;
   logic rx_done_tick;
@@ -21,13 +21,13 @@ module rx_wrapper #(
   
   always_ff @(posedge clk, posedge reset) begin
     if (reset) begin
-      r_valid <= 1'b0;
-      r_data <= '0;
+      rt_valid <= 1'b0;
+      t_data <= '0;
     end else if (rx_done_tick) begin
-      r_valid <= 1'b1;
-      r_data <= rx_out;
-    end else if (r_valid && r_ready) begin
-      r_valid <= 1'b0;
+      t_valid <= 1'b1;
+      t_data <= rx_out;
+    end else if (t_valid && t_ready) begin
+      t_valid <= 1'b0;
     end
   end
   
