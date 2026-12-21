@@ -1,4 +1,4 @@
-module uart_rx #(parameter N = width) (
+module uart_rx #(parameter int WIDTH = 8) (
   input logic rx,
   input logic s_tick;
   input input clk,
@@ -10,7 +10,7 @@ module uart_rx #(parameter N = width) (
   logic bit_counter [3:0];
   logic shift_registers [width-1:0];
   
-  typedef enum logic [1:0] {IDLE, START, DATA, STOP} state;
+  typedef enum logic [1:0] {IDLE, START, DATA, PARITY, STOP} state;
   
   always_ff @(posedge clk, posedge reset) begin
     
@@ -46,6 +46,10 @@ module uart_rx #(parameter N = width) (
           end
         end
       end
+
+      PARITY: begin
+        if (s_tick) begin
+        
       
       STOP: begin
         if (s_tick) begin
