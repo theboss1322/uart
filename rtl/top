@@ -1,74 +1,64 @@
 module uart_top #(
-  parameter int DATA_WIDTH = 8,
-  parameter int ADD_WIDTH = 4
+  parameter int WIDTH = 8,
+  parameter int ADD_WIDTH = 4,
+  parameter int clk_freq = 100000000,
+  parameter int baud_rate = 9600,
+  parameter int BAUD_WIDTH = 10
 ) (
   input logic clk,
   input logic reset,
   input logic rx,
   input logic rd_uart,
-  input logic [DATA_WIDTH-1:0] w_data,
+  input logic [WIDTH-1:0] w_data,
   input logic wr_uart,
   
   output logic tx,
-  output logic [DATA_WIDTH-1:0] r_data_rx,
+  output logic [WIDTH-1:0] r_data,
   output logic rx_empty,
   output logic tx_full );
   
   logic s_tick;
-  logic [DATA_WIDTH-1:0] dout;
-  logic rx_done_tick;
-  logic rx_full;
-  logic [DATA_WIDTH-1:0] r_data_tx;
-  logic tx_done_tick;
-  logic empty_tx;
-  logic rx_sync_out;
+  logic rx_out_sync;
   
-  baud_gen baud_gen_top (
-    .clk(clk),
-    .reset(reset),
-    .s_tick(s_tick) );
+  baud_gen #(
+    .clk_freq (clk_freq),
+    .baud_rate (baud_rate),
+    .BAUD_WIDTH (BAUD_WIDTH)
+  ) baud_gen_top (
+    .clk (clk),
+    .reset (reset),
+    .s_tick (s_tick) );
   
-  uart_rx uart_rx_top (
-    .rx(rx_sync_out),
-    .s_tick(s_tick),
-    .clk(clk),
-    .dout(dout),
-    .reset(reset),
-    .rx_done_tick(rx_done_tick) );
+  synchronizer #(
+    .WIDTH (WIDTH)
+  ) sync_top (
+    .rx (rx),
+    .clk (clk),
+    .reset (reset),
+    .rx_out (rx_out_sync) );
   
-  uart_tx uart_tx_top (
-    .clk(clk),
-    .reset(reset),
-    .s_tick(s_tick),
-    .tx_in(r_data_tx),
-    .tx_start(~empty_tx),
-    .tx_out(tx),
-    .tx_done_tick(tx_done_tick) );
+  rx_subsystem #(
+    .WIDTH (WIDTH),
+    .ADR_WIDTH (ADD_WIDTH)
+  ) rx_top (
+    .clk (clk),
+    .reset (reset),
+    .rx (rx_out_sync),
+    .s_tick (s_tick),
+    .rd_uart (rd_uart),
+    .rx_empty (rx_empty),
+    .r_data (r_data) );
   
-  fifo fifo_rx_top (
-    .clk(clk),
-    .reset(reset),
-    .w_data(dout),
-    .wr(rx_done_tick),
-    .rd(rd_uart),
-    .full(rx_full),
-    .r_data(r_data_rx),
-    .empty(rx_empty) );
-  
-  fifo fifo_tx_top (
-    .clk(clk),
-    .reset(reset),
-    .w_data(w_data),
-    .wr(wr_uart),
-    .rd(tx_done_tick),
-    .full(tx_full),
-    .r_data(r_data_tx),
-    .empty(empty_tx) );
-  
-  synchonizer synchronizer_top (
-    .rx(rx),
-    .clk(clk),
-    .reset(reset),
-    .rx_out(rx_sync_out) );
+  tx_subsystem #(
+    .WIDTH (WIDTH),
+    .ADR_WIDTH (ADD_WIDTH)
+  ) tx_top (
+    .w_data (w_data),
+    .wr_uart (wr_uart),
+    .s_tick (s_tick),
+    .clk (clk),
+    .reset (reset),
+    .tx_out (tx),
+    .tx_full (tx_full) );
   
 endmodule
