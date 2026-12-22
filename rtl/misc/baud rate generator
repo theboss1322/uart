@@ -3,7 +3,7 @@
 module baud_gen #(
   parameter int clk_freq = 100000000,
   parameter int baud_rate = 9600,
-  parameter int WIDTH = 10
+  parameter int BAUD_WIDTH = 10
 ) (
   input logic clk,
   input logic reset,
@@ -11,7 +11,7 @@ module baud_gen #(
   output logic s_tick );
   
   localparam int final_value = (clk_freq / (16 * baud_rate)) - 1;
-  logic [WIDTH-1:0] count;
+  logic [BAUD_WIDTH-1:0] count;
   
   always_ff @(posedge clk, posedge reset) begin
     if (reset) begin
