@@ -1,1 +1,14 @@
-
+class uart_seq_item extends uvm_sequence_item;
+  'uvm_object_utils(uart_seq_item)
+  
+  rand logic [7:0] w_data;
+  logic [7:0] r_data;
+  rand int delay;
+  
+  constraint c_delay {delay inside {[0:20]};}
+  
+  function new (string name = "uart_seq_item");
+    super.new(name);
+  endfunction
+  
+endclass
