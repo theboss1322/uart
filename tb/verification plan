@@ -1,0 +1,5 @@
+test datapath - send byte A, receive byte A
+boundary values - 8'h00, 8'hFF, 8'hAA, 8'h55
+back-to-back transfers - filling up the TX FIFO - tx_full
+reading while empty - rx side protects itself if the CPU asserts rd_uart before a byte has arrived
+data stability - changing w_data to garbage values when wr_uart == 0, proving the TX FIFO ignores w_data unless wr_uart == 1.
